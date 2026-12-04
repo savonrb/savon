@@ -6,6 +6,11 @@ module Savon
   class LogMessage
     MIME_HEADER_PREFIX = /\A\s*[A-Za-z0-9-]+:/
 
+    # Logged in place of a message that has filters set but cannot be parsed.
+    # Nokogiri only recovers part of a broken document, so the filters can't be
+    # trusted to find every tag they should hide.
+    UNPARSEABLE_FILTERED_MESSAGE = "***FILTERED*** (message could not be parsed, so filters could not be applied)"
+
     def initialize(message, filters = [], pretty_print = false)
       @message      = message
       @filters      = filters
@@ -33,6 +38,8 @@ module Savon
       # XML part do not make the document invalid.
       xml_end = message.index(/\r?\n--/, message_is_xml) || message.length
       document = Nokogiri.XML(message[message_is_xml...xml_end])
+      return UNPARSEABLE_FILTERED_MESSAGE if has_filters && document.errors.any?
+
       document = apply_filter(document) if has_filters
       document.to_xml(nokogiri_options)
     end
@@ -75,8 +82,6 @@ module Savon
     end
 
     def apply_filter(document)
-      return document unless document.errors.empty?
-
       @filters.each do |filter|
         apply_filter! document, filter
       end
