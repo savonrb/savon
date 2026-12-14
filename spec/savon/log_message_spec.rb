@@ -51,6 +51,31 @@ RSpec.describe Savon::LogMessage do
     expect(message).to include("<password>FILTERED</password>")
   end
 
+  context "when the XML cannot be parsed" do
+    # The env prefix is never declared, so Nokogiri reports a namespace error.
+    let(:unparseable) { "<env:Envelope><env:Body><password>secret</password></env:Body></env:Envelope>" }
+
+    it "logs a placeholder instead of the message when filters are set" do
+      message = log_message(unparseable, [:password], false).to_s
+      expect(message).not_to include("secret")
+      expect(message).to eq("***FILTERED*** (message could not be parsed, so filters could not be applied)")
+    end
+
+    it "logs a placeholder instead of the message when a Proc filter is set" do
+      filter = proc { |document| document.xpath("//password").each { |node| node.content = "FILTERED" } }
+
+      message = log_message(unparseable, [filter], :pretty_print).to_s
+      expect(message).not_to include("secret")
+      expect(message).to eq("***FILTERED*** (message could not be parsed, so filters could not be applied)")
+    end
+
+    it "still pretty prints the message when no filters are set" do
+      message = log_message("<env:Envelope><env:Body>hello</env:Body></env:Envelope>", [], :pretty_print).to_s
+      expect(message).to include("hello")
+      expect(message).to include("\n  <env:Body>")
+    end
+  end
+
   it "trims a multipart preamble before filtering" do
     multipart = "--MIME_boundary\r\n" \
                 "Content-Type: text/xml\r\n" \
