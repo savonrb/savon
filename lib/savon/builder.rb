@@ -247,7 +247,7 @@ module Savon
     end
 
     def namespace_by_uri(uri)
-      namespaces.key(uri)&.delete_prefix("xmlns:")
+      namespaces.key(uri)&.sub(/\Axmlns:?/, "")
     end
 
     def builder

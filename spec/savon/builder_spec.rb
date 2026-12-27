@@ -58,6 +58,16 @@ RSpec.describe Savon::Builder do
       expect(builder.to_s).to include("<tns:authenticate>")
     end
 
+    it "leaves the elements of a qualified WSDL unprefixed if the global :namespace_identifier is nil" do
+      globals[:namespace_identifier] = nil
+      locals[:message] = { article: { "Author" => "Homer" } }
+
+      wsdl = Wasabi::Document.new Fixture.wsdl(:multiple_namespaces)
+      body = described_class.new(:save, wsdl, globals, locals).to_s[%r{<env:Body>.*</env:Body>}]
+
+      expect(body).to eq("<env:Body><Save><article><article:Author>Homer</article:Author></article></Save></env:Body>")
+    end
+
     it "uses the default :wsdl identifier if both option and WSDL were not specified" do
       globals[:namespace] = "http://v1.example.com"
 
