@@ -60,7 +60,8 @@ module Savon
         raw = headers["set-cookie"] || headers["Set-Cookie"]
         return {} unless raw
 
-        raw_array = raw.is_a?(Array) ? raw : raw.split(/,\s*/)
+        # A comma separates two cookies, except the one before the date in "Expires=Wed, 21 Oct 2026 07:28:00 GMT".
+        raw_array = raw.is_a?(Array) ? raw : raw.split(/,(?!\s*\d{1,2}[ -]\w+[ -]\d)/)
         raw_array.each_with_object({}) do |cookie_str, hash|
           name_value = cookie_str.split(";", 2).first.to_s.strip
           name, value = name_value.split("=", 2)

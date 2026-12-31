@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * Filtered log messages no longer show the filtered values when the XML cannot be parsed ([#1092](https://github.com/savonrb/savon/issues/1092)). When Nokogiri reported a parse error, for example an undeclared namespace prefix, `Savon::LogMessage` skipped the filters and logged the message with the tags it was asked to hide. With filters set, such a message is now logged as `***FILTERED*** (message could not be parsed, so filters could not be applied)`. Without filters it is logged as before.
 * `Savon::Response#attachments` no longer ends with an empty part ([#1105](https://github.com/savonrb/savon/pull/1105)). The closing boundary of a multipart response was read as one more part. Code that removes the last attachment itself has to stop doing that.
+* With `transport: :faraday`, `response.http.cookies` no longer contains the date of an `Expires` attribute as a cookie. The `Set-Cookie` header was split at every comma, also at the one in `Expires=Wed, 21 Oct 2026 07:28:00 GMT`, and passing the cookies to the next request sent the date along.
 
 ## [2.18.1] - 2026-11-06
 

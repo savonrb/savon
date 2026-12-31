@@ -109,5 +109,18 @@ RSpec.describe Savon::Transport::Response do
     it "exposes cookies as a Hash of name => value" do
       expect(response.cookies).to eq("session" => "test")
     end
+
+    it "does not read the date of an Expires attribute as a cookie" do
+      faraday_response.headers["Set-Cookie"] =
+        "session=test; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/, lang=en; Path=/"
+
+      expect(response.cookies).to eq("session" => "test", "lang" => "en")
+    end
+
+    it "keeps cookies with a space in the name and cookies without a value" do
+      faraday_response.headers["Set-Cookie"] = "session=test; Path=/, my cookie=1, flag; Path=/"
+
+      expect(response.cookies).to eq("session" => "test", "my cookie" => "1", "flag" => nil)
+    end
   end
 end
